@@ -1,0 +1,1130 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Rutas - Vendedores y Distribuidores</title>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --accent: #e74c3c;
+            --light: #ecf0f1;
+            --dark: #34495e;
+            --success: #2ecc71;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background-color: var(--primary);
+            color: white;
+            padding: 20px 0;
+            text-align: center;
+            margin-bottom: 30px;
+            border-radius: 5px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        h1, h2, h3 {
+            margin-bottom: 15px;
+        }
+        
+        .tabs {
+            display: flex;
+            margin-bottom: 20px;
+            background: white;
+            border-radius: 5px;
+            overflow: hidden;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+        
+        .tab-button {
+            padding: 15px 20px;
+            background: #f8f9fa;
+            border: none;
+            flex: 1;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .tab-button.active {
+            background: var(--secondary);
+            color: white;
+        }
+        
+        .tab-content {
+            display: none;
+            background: white;
+            padding: 25px;
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+        
+        button {
+            background-color: var(--secondary);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: background 0.3s;
+        }
+        
+        button:hover {
+            background-color: var(--primary);
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        th {
+            background-color: var(--light);
+            font-weight: 600;
+        }
+        
+        tr:hover {
+            background-color: #f9f9f9;
+        }
+        
+        .action-btn {
+            padding: 6px 12px;
+            margin-right: 5px;
+            font-size: 14px;
+        }
+        
+        .btn-edit {
+            background-color: #f39c12;
+        }
+        
+        .btn-delete {
+            background-color: var(--accent);
+        }
+        
+        .map-container {
+            height: 400px;
+            background-color: #eee;
+            margin-top: 20px;
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            color: #777;
+        }
+        
+        .search-box {
+            margin-bottom: 20px;
+            display: flex;
+        }
+        
+        .search-box input {
+            flex: 1;
+            margin-right: 10px;
+        }
+        
+        .localidades-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .localidad-tag {
+            background-color: var(--light);
+            padding: 5px 10px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .localidad-tag button {
+            background: none;
+            border: none;
+            color: var(--accent);
+            margin-left: 5px;
+            padding: 0;
+            font-size: 16px;
+        }
+
+        .search-localidad {
+            margin-bottom: 20px;
+            background: var(--light);
+            padding: 15px;
+            border-radius: 5px;
+        }
+
+        .search-results {
+            margin-top: 20px;
+        }
+
+        .search-results h3 {
+            margin-top: 25px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--secondary);
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 20px;
+            color: #777;
+            font-style: italic;
+        }
+        
+        .backup-section {
+            background-color: var(--light);
+            padding: 20px;
+            border-radius: 5px;
+            margin-top: 30px;
+        }
+        
+        .backup-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .btn-export {
+            background-color: var(--success);
+        }
+        
+        .btn-import {
+            background-color: #9b59b6;
+        }
+        
+        @media (max-width: 768px) {
+            .tabs {
+                flex-direction: column;
+            }
+            
+            th, td {
+                padding: 8px 10px;
+            }
+            
+            .backup-buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>Gestión de Rutas de Vendedores y Distribuidores</h1>
+            <p>Organiza y estructura las localidades que cubre tu equipo comercial</p>
+        </div>
+    </header>
+    
+    <div class="container">
+        <div class="tabs">
+            <button class="tab-button active" data-tab="vendedores">Vendedores</button>
+            <button class="tab-button" data-tab="distribuidores">Distribuidores</button>
+            <button class="tab-button" data-tab="rutas">Rutas y Localidades</button>
+            <button class="tab-button" data-tab="asignaciones">Asignaciones</button>
+            <button class="tab-button" data-tab="backup">Respaldo</button>
+        </div>
+        
+        <!-- Pestaña de Vendedores -->
+        <div id="vendedores" class="tab-content active">
+            <h2>Gestión de Vendedores</h2>
+            <form id="formVendedor">
+                <div class="form-group">
+                    <label for="nombreVendedor">Nombre del Vendedor</label>
+                    <input type="text" id="nombreVendedor" required>
+                </div>
+                <div class="form-group">
+                    <label for="contactoVendedor">Contacto</label>
+                    <input type="text" id="contactoVendedor" required placeholder="Email o teléfono">
+                </div>
+                <div class="form-group">
+                    <label for="localidadesVendedor">Localidades que cubre (separadas por coma)</label>
+                    <textarea id="localidadesVendedor" rows="3" placeholder="Ej: Localidad A, Localidad B, Localidad C"></textarea>
+                </div>
+                <button type="submit">Agregar Vendedor</button>
+            </form>
+            
+            <div class="search-box">
+                <input type="text" placeholder="Buscar vendedor..." id="buscarVendedor">
+                <button id="btnBuscarVendedor">Buscar</button>
+            </div>
+            
+            <table>
+                <thead>
+                    <tr>
+                        <th>Nombre</th>
+                        <th>Contacto</th>
+                        <th>Localidades</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="tablaVendedores">
+                    <!-- Los datos se insertarán dinámicamente con JavaScript -->
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- Pestaña de Distribuidores -->
+        <div id="distribuidores" class="tab-content">
+            <h2>Gestión de Distribuidores</h2>
+            <form id="formDistribuidor">
+                <div class="form-group">
+                    <label for="nombreDistribuidor">Nombre del Distribuidor</label>
+                    <input type="text" id="nombreDistribuidor" required>
+                </div>
+                <div class="form-group">
+                    <label for="contactoDistribuidor">Contacto</label>
+                    <input type="text" id="contactoDistribuidor" required placeholder="Email o teléfono">
+                </div>
+                <div class="form-group">
+                    <label for="localidadesDistribuidor">Localidades que cubre (separadas por coma)</label>
+                    <textarea id="localidadesDistribuidor" rows="3" placeholder="Ej: Localidad X, Localidad Y, Localidad Z"></textarea>
+                </div>
+                <button type="submit">Agregar Distribuidor</button>
+            </form>
+            
+            <div class="search-box">
+                <input type="text" placeholder="Buscar distribuidor..." id="buscarDistribuidor">
+                <button id="btnBuscarDistribuidor">Buscar</button>
+            </div>
+            
+            <table>
+                <thead>
+                    <tr>
+                        <th>Nombre</th>
+                        <th>Contacto</th>
+                        <th>Localidades</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="tablaDistribuidores">
+                    <!-- Los datos se insertarán dinámicamente con JavaScript -->
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- Pestaña de Rutas y Localidades -->
+        <div id="rutas" class="tab-content">
+            <h2>Rutas y Localidades de Cobertura</h2>
+            <div class="map-container">
+                Visualización de Localidades y Rutas
+            </div>
+            
+            <h3>Lista de todas las localidades</h3>
+            <div id="listaLocalidades" class="localidades-list">
+                <!-- Las localidades se cargarán dinámicamente -->
+            </div>
+        </div>
+        
+        <!-- Pestaña de Asignaciones -->
+        <div id="asignaciones" class="tab-content">
+            <h2>Asignación de Clientes</h2>
+            <p>Desde aquí puedes ver qué vendedores o distribuidores cubren una localidad específica</p>
+            
+            <!-- Nuevo buscador por nombre de localidad -->
+            <div class="search-localidad">
+                <h3>Buscar por nombre de localidad</h3>
+                <div class="search-box">
+                    <input type="text" placeholder="Escribe el nombre de la localidad o municipio..." id="buscarLocalidad">
+                    <button id="btnBuscarLocalidad">Buscar</button>
+                </div>
+            </div>
+            
+            <div class="search-results" id="resultadosBusquedaLocalidad" style="display: none;">
+                <h3>Resultados de la búsqueda</h3>
+                <div id="infoLocalidadBuscada"></div>
+                
+                <h3>Vendedores en esta localidad</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Nombre</th>
+                            <th>Contacto</th>
+                            <th>Localidades que cubre</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tablaVendedoresLocalidadBuscada">
+                        <!-- Los datos se insertarán dinámicamente con JavaScript -->
+                    </tbody>
+                </table>
+                
+                <h3>Distribuidores en esta localidad</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Nombre</th>
+                            <th>Contacto</th>
+                            <th>Localidades que cubre</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tablaDistribuidoresLocalidadBuscada">
+                        <!-- Los datos se insertarán dinámicamente con JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+            
+            <h3>Seleccionar localidad desde lista</h3>
+            <div class="form-group">
+                <label for="selectLocalidad">Seleccionar Localidad</label>
+                <select id="selectLocalidad">
+                    <option value="">Seleccione una localidad</option>
+                </select>
+            </div>
+            
+            <h3>Vendedores en esta localidad</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Nombre</th>
+                        <th>Contacto</th>
+                        <th>Localidades que cubre</th>
+                    </tr>
+                </thead>
+                <tbody id="tablaVendedoresLocalidad">
+                    <!-- Los datos se insertarán dinámicamente con JavaScript -->
+                </tbody>
+            </table>
+            
+            <h3>Distribuidores en esta localidad</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Nombre</th>
+                        <th>Contacto</th>
+                        <th>Localidades que cubre</th>
+                    </tr>
+                </thead>
+                <tbody id="tablaDistribuidoresLocalidad">
+                    <!-- Los datos se insertarán dinámicamente con JavaScript -->
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- Pestaña de Respaldo -->
+        <div id="backup" class="tab-content">
+            <h2>Respaldo de Datos</h2>
+            <div class="backup-section">
+                <p>Es importante realizar respaldos periódicos de tus datos para evitar pérdidas de información.</p>
+                
+                <h3>Exportar datos</h3>
+                <p>Haz una copia de seguridad de toda la información del sistema.</p>
+                <div class="backup-buttons">
+                    <button id="btnExportar" class="btn-export">Exportar Datos</button>
+                </div>
+                
+                <h3>Importar datos</h3>
+                <p>Restaura los datos desde un archivo de respaldo previamente exportado.</p>
+                <div class="backup-buttons">
+                    <input type="file" id="importFile" accept=".json" style="display: none;">
+                    <button id="btnSeleccionarArchivo" class="btn-import">Seleccionar Archivo</button>
+                    <button id="btnImportar" class="btn-import" disabled>Importar Datos</button>
+                </div>
+                <p id="importStatus"></p>
+            </div>
+            
+            <div class="backup-section">
+                <h3>Gestión de Almacenamiento</h3>
+                <p>Los datos se guardan localmente en tu navegador. Esto significa que:</p>
+                <ul>
+                    <li>Los datos persisten entre sesiones (no se borran al cerrar el navegador)</li>
+                    <li>Los datos son específicos de este navegador y dispositivo</li>
+                    <li>Si cambias de dispositivo o navegador, necesitarás importar tus datos</li>
+                </ul>
+                <button id="btnLimpiarDatos" style="background-color: var(--accent);">Limpiar todos los datos</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Almacenamiento de datos
+        let vendedores = JSON.parse(localStorage.getItem('vendedores')) || [];
+        let distribuidores = JSON.parse(localStorage.getItem('distribuidores')) || [];
+        
+        // Funcionalidad de pestañas
+        document.querySelectorAll('.tab-button').forEach(button => {
+            button.addEventListener('click', () => {
+                // Remover clase active de todos los botones y contenidos
+                document.querySelectorAll('.tab-button').forEach(btn => btn.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+                
+                // Agregar clase active al botón clickeado
+                button.classList.add('active');
+                
+                // Mostrar el contenido correspondiente
+                const tabId = button.getAttribute('data-tab');
+                document.getElementById(tabId).classList.add('active');
+                
+                // Si es la pestaña de asignaciones, actualizar el select de localidades
+                if (tabId === 'asignaciones') {
+                    actualizarSelectLocalidades();
+                }
+                
+                // Si es la pestaña de rutas, actualizar la lista de localidades
+                if (tabId === 'rutas') {
+                    actualizarListaLocalidades();
+                }
+            });
+        });
+        
+        // Función para guardar datos en localStorage
+        function guardarDatos() {
+            localStorage.setItem('vendedores', JSON.stringify(vendedores));
+            localStorage.setItem('distribuidores', JSON.stringify(distribuidores));
+        }
+        
+        // Función para renderizar vendedores en la tabla
+        function renderizarVendedores() {
+            const tabla = document.getElementById('tablaVendedores');
+            tabla.innerHTML = '';
+            
+            if (vendedores.length === 0) {
+                tabla.innerHTML = '<tr><td colspan="4" style="text-align: center;">No hay vendedores registrados</td></tr>';
+                return;
+            }
+            
+            vendedores.forEach((vendedor, index) => {
+                const fila = document.createElement('tr');
+                fila.innerHTML = `
+                    <td>${vendedor.nombre}</td>
+                    <td>${vendedor.contacto}</td>
+                    <td>${vendedor.localidades.join(', ')}</td>
+                    <td>
+                        <button class="action-btn btn-edit" data-index="${index}">Editar</button>
+                        <button class="action-btn btn-delete" data-index="${index}">Eliminar</button>
+                    </td>
+                `;
+                tabla.appendChild(fila);
+            });
+            
+            // Agregar event listeners a los botones
+            document.querySelectorAll('.btn-edit').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const index = e.target.getAttribute('data-index');
+                    editarVendedor(index);
+                });
+            });
+            
+            document.querySelectorAll('.btn-delete').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const index = e.target.getAttribute('data-index');
+                    eliminarVendedor(index);
+                });
+            });
+        }
+        
+        // Función para renderizar distribuidores en la tabla
+        function renderizarDistribuidores() {
+            const tabla = document.getElementById('tablaDistribuidores');
+            tabla.innerHTML = '';
+            
+            if (distribuidores.length === 0) {
+                tabla.innerHTML = '<tr><td colspan="4" style="text-align: center;">No hay distribuidores registrados</td></tr>';
+                return;
+            }
+            
+            distribuidores.forEach((distribuidor, index) => {
+                const fila = document.createElement('tr');
+                fila.innerHTML = `
+                    <td>${distribuidor.nombre}</td>
+                    <td>${distribuidor.contacto}</td>
+                    <td>${distribuidor.localidades.join(', ')}</td>
+                    <td>
+                        <button class="action-btn btn-edit" data-index="${index}">Editar</button>
+                        <button class="action-btn btn-delete" data-index="${index}">Eliminar</button>
+                    </td>
+                `;
+                tabla.appendChild(fila);
+            });
+            
+            // Agregar event listeners a los botones
+            document.querySelectorAll('.btn-edit').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const index = e.target.getAttribute('data-index');
+                    editarDistribuidor(index);
+                });
+            });
+            
+            document.querySelectorAll('.btn-delete').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const index = e.target.getAttribute('data-index');
+                    eliminarDistribuidor(index);
+                });
+            });
+        }
+        
+        // Función para actualizar la lista de localidades
+        function actualizarListaLocalidades() {
+            const contenedor = document.getElementById('listaLocalidades');
+            contenedor.innerHTML = '';
+            
+            // Obtener todas las localidades únicas
+            const todasLocalidades = new Set();
+            
+            vendedores.forEach(v => v.localidades.forEach(l => todasLocalidades.add(l.trim())));
+            distribuidores.forEach(d => d.localidades.forEach(l => todasLocalidades.add(l.trim())));
+            
+            if (todasLocalidades.size === 0) {
+                contenedor.innerHTML = '<p>No hay localidades registradas</p>';
+                return;
+            }
+            
+            // Crear elementos para cada localidad
+            todasLocalidades.forEach(localidad => {
+                const tag = document.createElement('div');
+                tag.className = 'localidad-tag';
+                tag.innerHTML = `
+                    ${localidad}
+                `;
+                contenedor.appendChild(tag);
+            });
+        }
+        
+        // Función para actualizar el select de localidades
+        function actualizarSelectLocalidades() {
+            const select = document.getElementById('selectLocalidad');
+            select.innerHTML = '<option value="">Seleccione una localidad</option>';
+            
+            // Obtener todas las localidades únicas
+            const todasLocalidades = new Set();
+            
+            vendedores.forEach(v => v.localidades.forEach(l => todasLocalidades.add(l.trim())));
+            distribuidores.forEach(d => d.localidades.forEach(l => todasLocalidades.add(l.trim())));
+            
+            // Agregar opciones al select
+            todasLocalidades.forEach(localidad => {
+                const option = document.createElement('option');
+                option.value = localidad;
+                option.textContent = localidad;
+                select.appendChild(option);
+            });
+            
+            // Agregar event listener para cuando se seleccione una localidad
+            select.addEventListener('change', () => {
+                const localidad = select.value;
+                filtrarPorLocalidad(localidad);
+            });
+        }
+        
+        // Función para filtrar vendedores y distribuidores por localidad
+        function filtrarPorLocalidad(localidad) {
+            // Filtrar vendedores
+            const vendedoresFiltrados = vendedores.filter(v => 
+                v.localidades.some(l => l.trim().toLowerCase() === localidad.toLowerCase())
+            );
+            
+            // Filtrar distribuidores
+            const distribuidoresFiltrados = distribuidores.filter(d => 
+                d.localidades.some(l => l.trim().toLowerCase() === localidad.toLowerCase())
+            );
+            
+            // Actualizar tablas
+            const tablaVendedores = document.getElementById('tablaVendedoresLocalidad');
+            tablaVendedores.innerHTML = '';
+            
+            if (vendedoresFiltrados.length === 0) {
+                tablaVendedores.innerHTML = '<tr><td colspan="3" style="text-align: center;">No hay vendedores en esta localidad</td></tr>';
+            } else {
+                vendedoresFiltrados.forEach(vendedor => {
+                    const fila = document.createElement('tr');
+                    fila.innerHTML = `
+                        <td>${vendedor.nombre}</td>
+                        <td>${vendedor.contacto}</td>
+                        <td>${vendedor.localidades.join(', ')}</td>
+                    `;
+                    tablaVendedores.appendChild(fila);
+                });
+            }
+            
+            const tablaDistribuidores = document.getElementById('tablaDistribuidoresLocalidad');
+            tablaDistribuidores.innerHTML = '';
+            
+            if (distribuidoresFiltrados.length === 0) {
+                tablaDistribuidores.innerHTML = '<tr><td colspan="3" style="text-align: center;">No hay distribuidores en esta localidad</td></tr>';
+            } else {
+                distribuidoresFiltrados.forEach(distribuidor => {
+                    const fila = document.createElement('tr');
+                    fila.innerHTML = `
+                        <td>${distribuidor.nombre}</td>
+                        <td>${distribuidor.contacto}</td>
+                        <td>${distribuidor.localidades.join(', ')}</td>
+                    `;
+                    tablaDistribuidores.appendChild(fila);
+                });
+            }
+        }
+        
+        // Función para buscar localidad por nombre
+        function buscarLocalidadPorNombre(nombre) {
+            // Obtener todas las localidades únicas
+            const todasLocalidades = new Set();
+            
+            vendedores.forEach(v => v.localidades.forEach(l => todasLocalidades.add(l.trim())));
+            distribuidores.forEach(d => d.localidades.forEach(l => todasLocalidades.add(l.trim())));
+            
+            // Buscar coincidencias (búsqueda parcial case insensitive)
+            const coincidencias = Array.from(todasLocalidades).filter(localidad => 
+                localidad.toLowerCase().includes(nombre.toLowerCase())
+            );
+            
+            return coincidencias;
+        }
+        
+        // Función para mostrar resultados de búsqueda de localidad
+        function mostrarResultadosBusquedaLocalidad(localidad) {
+            // Mostrar la sección de resultados
+            document.getElementById('resultadosBusquedaLocalidad').style.display = 'block';
+            
+            // Actualizar información de la localidad buscada
+            document.getElementById('infoLocalidadBuscada').innerHTML = `
+                <p><strong>Localidad:</strong> ${localidad}</p>
+            `;
+            
+            // Filtrar vendedores para esta localidad
+            const vendedoresFiltrados = vendedores.filter(v => 
+                v.localidades.some(l => l.trim().toLowerCase() === localidad.toLowerCase())
+            );
+            
+            // Filtrar distribuidores para esta localidad
+            const distribuidoresFiltrados = distribuidores.filter(d => 
+                d.localidades.some(l => l.trim().toLowerCase() === localidad.toLowerCase())
+            );
+            
+            // Actualizar tablas de resultados
+            const tablaVendedores = document.getElementById('tablaVendedoresLocalidadBuscada');
+            tablaVendedores.innerHTML = '';
+            
+            if (vendedoresFiltrados.length === 0) {
+                tablaVendedores.innerHTML = '<tr><td colspan="3" style="text-align: center;">No hay vendedores en esta localidad</td></tr>';
+            } else {
+                vendedoresFiltrados.forEach(vendedor => {
+                    const fila = document.createElement('tr');
+                    fila.innerHTML = `
+                        <td>${vendedor.nombre}</td>
+                        <td>${vendedor.contacto}</td>
+                        <td>${vendedor.localidades.join(', ')}</td>
+                    `;
+                    tablaVendedores.appendChild(fila);
+                });
+            }
+            
+            const tablaDistribuidores = document.getElementById('tablaDistribuidoresLocalidadBuscada');
+            tablaDistribuidores.innerHTML = '';
+            
+            if (distribuidoresFiltrados.length === 0) {
+                tablaDistribuidores.innerHTML = '<tr><td colspan="3" style="text-align: center;">No hay distribuidores en esta localidad</td></tr>';
+            } else {
+                distribuidoresFiltrados.forEach(distribuidor => {
+                    const fila = document.createElement('tr');
+                    fila.innerHTML = `
+                        <td>${distribuidor.nombre}</td>
+                        <td>${distribuidor.contacto}</td>
+                        <td>${distribuidor.localidades.join(', ')}</td>
+                    `;
+                    tablaDistribuidores.appendChild(fila);
+                });
+            }
+        }
+        
+        // Función para exportar datos
+        function exportarDatos() {
+            const datos = {
+                vendedores: vendedores,
+                distribuidores: distribuidores,
+                exportDate: new Date().toISOString()
+            };
+            
+            const datosStr = JSON.stringify(datos, null, 2);
+            const datosBlob = new Blob([datosStr], { type: 'application/json' });
+            const url = URL.createObjectURL(datosBlob);
+            
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `respaldo_rutas_${new Date().toISOString().slice(0, 10)}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            alert('Datos exportados correctamente. Guarda este archivo en un lugar seguro.');
+        }
+        
+        // Función para importar datos
+        function importarDatos(archivo) {
+            const reader = new FileReader();
+            
+            reader.onload = function(e) {
+                try {
+                    const datos = JSON.parse(e.target.result);
+                    
+                    if (datos.vendedores && datos.distribuidores) {
+                        if (confirm('¿Estás seguro de que quieres importar estos datos? Se sobrescribirán los datos actuales.')) {
+                            vendedores = datos.vendedores;
+                            distribuidores = datos.distribuidores;
+                            guardarDatos();
+                            renderizarVendedores();
+                            renderizarDistribuidores();
+                            actualizarSelectLocalidades();
+                            actualizarListaLocalidades();
+                            
+                            document.getElementById('importStatus').textContent = 'Datos importados correctamente.';
+                            document.getElementById('importStatus').style.color = 'green';
+                            
+                            alert('Datos importados correctamente.');
+                        }
+                    } else {
+                        throw new Error('Formato de archivo inválido');
+                    }
+                } catch (error) {
+                    document.getElementById('importStatus').textContent = 'Error: El archivo seleccionado no es válido.';
+                    document.getElementById('importStatus').style.color = 'red';
+                }
+            };
+            
+            reader.readAsText(archivo);
+        }
+        
+        // Función para limpiar todos los datos
+        function limpiarDatos() {
+            if (confirm('¿Estás seguro de que quieres eliminar TODOS los datos? Esta acción no se puede deshacer.')) {
+                localStorage.removeItem('vendedores');
+                localStorage.removeItem('distribuidores');
+                vendedores = [];
+                distribuidores = [];
+                renderizarVendedores();
+                renderizarDistribuidores();
+                actualizarSelectLocalidades();
+                actualizarListaLocalidades();
+                alert('Todos los datos han sido eliminados.');
+            }
+        }
+        
+        // Manejar el formulario de vendedores
+        document.getElementById('formVendedor').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const nombre = document.getElementById('nombreVendedor').value;
+            const contacto = document.getElementById('contactoVendedor').value;
+            const localidades = document.getElementById('localidadesVendedor').value
+                .split(',')
+                .map(l => l.trim())
+                .filter(l => l !== '');
+            
+            // Agregar nuevo vendedor
+            vendedores.push({ nombre, contacto, localidades });
+            
+            // Guardar y renderizar
+            guardarDatos();
+            renderizarVendedores();
+            actualizarSelectLocalidades();
+            actualizarListaLocalidades();
+            
+            // Limpiar el formulario
+            this.reset();
+            
+            alert('Vendedor agregado correctamente');
+        });
+        
+        // Manejar el formulario de distribuidores
+        document.getElementById('formDistribuidor').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const nombre = document.getElementById('nombreDistribuidor').value;
+            const contacto = document.getElementById('contactoDistribuidor').value;
+            const localidades = document.getElementById('localidadesDistribuidor').value
+                .split(',')
+                .map(l => l.trim())
+                .filter(l => l !== '');
+            
+            // Agregar nuevo distribuidor
+            distribuidores.push({ nombre, contacto, localidades });
+            
+            // Guardar y renderizar
+            guardarDatos();
+            renderizarDistribuidores();
+            actualizarSelectLocalidades();
+            actualizarListaLocalidades();
+            
+            // Limpiar el formulario
+            this.reset();
+            
+            alert('Distribuidor agregado correctamente');
+        });
+        
+        // Funciones para editar y eliminar
+        function editarVendedor(index) {
+            const vendedor = vendedores[index];
+            
+            document.getElementById('nombreVendedor').value = vendedor.nombre;
+            document.getElementById('contactoVendedor').value = vendedor.contacto;
+            document.getElementById('localidadesVendedor').value = vendedor.localidades.join(', ');
+            
+            // Eliminar el vendedor para actualizarlo después
+            vendedores.splice(index, 1);
+            guardarDatos();
+            renderizarVendedores();
+            actualizarSelectLocalidades();
+            actualizarListaLocalidades();
+        }
+        
+        function eliminarVendedor(index) {
+            if (confirm('¿Estás seguro de que quieres eliminar este vendedor?')) {
+                vendedores.splice(index, 1);
+                guardarDatos();
+                renderizarVendedores();
+                actualizarSelectLocalidades();
+                actualizarListaLocalidades();
+            }
+        }
+        
+        function editarDistribuidor(index) {
+            const distribuidor = distribuidores[index];
+            
+            document.getElementById('nombreDistribuidor').value = distribuidor.nombre;
+            document.getElementById('contactoDistribuidor').value = distribuidor.contacto;
+            document.getElementById('localidadesDistribuidor').value = distribuidor.localidades.join(', ');
+            
+            // Eliminar el distribuidor para actualizarlo después
+            distribuidores.splice(index, 1);
+            guardarDatos();
+            renderizarDistribuidores();
+            actualizarSelectLocalidades();
+            actualizarListaLocalidades();
+        }
+        
+        function eliminarDistribuidor(index) {
+            if (confirm('¿Estás seguro de que quieres eliminar este distribuidor?')) {
+                distribuidores.splice(index, 1);
+                guardarDatos();
+                renderizarDistribuidores();
+                actualizarSelectLocalidades();
+                actualizarListaLocalidades();
+            }
+        }
+        
+        // Búsqueda de vendedores
+        document.getElementById('btnBuscarVendedor').addEventListener('click', () => {
+            const termino = document.getElementById('buscarVendedor').value.toLowerCase();
+            
+            const vendedoresFiltrados = vendedores.filter(v => 
+                v.nombre.toLowerCase().includes(termino) || 
+                v.contacto.toLowerCase().includes(termino) ||
+                v.localidades.some(l => l.toLowerCase().includes(termino))
+            );
+            
+            const tabla = document.getElementById('tablaVendedores');
+            tabla.innerHTML = '';
+            
+            if (vendedoresFiltrados.length === 0) {
+                tabla.innerHTML = '<tr><td colspan="4" style="text-align: center;">No se encontraron vendedores</td></tr>';
+                return;
+            }
+            
+            vendedoresFiltrados.forEach((vendedor, index) => {
+                // Encontrar el índice real en el array original
+                const realIndex = vendedores.findIndex(v => v.nombre === vendedor.nombre && v.contacto === vendedor.contacto);
+                
+                const fila = document.createElement('tr');
+                fila.innerHTML = `
+                    <td>${vendedor.nombre}</td>
+                    <td>${vendedor.contacto}</td>
+                    <td>${vendedor.localidades.join(', ')}</td>
+                    <td>
+                        <button class="action-btn btn-edit" data-index="${realIndex}">Editar</button>
+                        <button class="action-btn btn-delete" data-index="${realIndex}">Eliminar</button>
+                    </td>
+                `;
+                tabla.appendChild(fila);
+            });
+            
+            // Agregar event listeners a los botones
+            document.querySelectorAll('.btn-edit').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const index = e.target.getAttribute('data-index');
+                    editarVendedor(index);
+                });
+            });
+            
+            document.querySelectorAll('.btn-delete').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const index = e.target.getAttribute('data-index');
+                    eliminarVendedor(index);
+                });
+            });
+        });
+        
+        // Búsqueda de distribuidores
+        document.getElementById('btnBuscarDistribuidor').addEventListener('click', () => {
+            const termino = document.getElementById('buscarDistribuidor').value.toLowerCase();
+            
+            const distribuidoresFiltrados = distribuidores.filter(d => 
+                d.nombre.toLowerCase().includes(termino) || 
+                d.contacto.toLowerCase().includes(termino) ||
+                d.localidades.some(l => l.toLowerCase().includes(termino))
+            );
+            
+            const tabla = document.getElementById('tablaDistribuidores');
+            tabla.innerHTML = '';
+            
+            if (distribuidoresFiltrados.length === 0) {
+                tabla.innerHTML = '<tr><td colspan="4" style="text-align: center;">No se encontraron distribuidores</td></tr>';
+                return;
+            }
+            
+            distribuidoresFiltrados.forEach((distribuidor, index) => {
+                // Encontrar el índice real en el array original
+                const realIndex = distribuidores.findIndex(d => d.nombre === distribuidor.nombre && d.contacto === distribuidor.contacto);
+                
+                const fila = document.createElement('tr');
+                fila.innerHTML = `
+                    <td>${distribuidor.nombre}</td>
+                    <td>${distribuidor.contacto}</td>
+                    <td>${distribuidor.localidades.join(', ')}</td>
+                    <td>
+                        <button class="action-btn btn-edit" data-index="${realIndex}">Editar</button>
+                        <button class="action-btn btn-delete" data-index="${realIndex}">Eliminar</button>
+                    </td>
+                `;
+                tabla.appendChild(fila);
+            });
+            
+            // Agregar event listeners a los botones
+            document.querySelectorAll('.btn-edit').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const index = e.target.getAttribute('data-index');
+                    editarDistribuidor(index);
+                });
+            });
+            
+            document.querySelectorAll('.btn-delete').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const index = e.target.getAttribute('data-index');
+                    eliminarDistribuidor(index);
+                });
+            });
+        });
+        
+        // Búsqueda de localidad por nombre
+        document.getElementById('btnBuscarLocalidad').addEventListener('click', () => {
+            const termino = document.getElementById('buscarLocalidad').value.trim();
+            
+            if (!termino) {
+                alert('Por favor, ingresa el nombre de una localidad para buscar');
+                return;
+            }
+            
+            const localidadesEncontradas = buscarLocalidadPorNombre(termino);
+            
+            if (localidadesEncontradas.length === 0) {
+                document.getElementById('resultadosBusquedaLocalidad').style.display = 'block';
+                document.getElementById('infoLocalidadBuscada').innerHTML = `
+                    <p class="no-results">No se encontraron localidades que coincidan con "${termino}"</p>
+                `;
+                document.getElementById('tablaVendedoresLocalidadBuscada').innerHTML = '';
+                document.getElementById('tablaDistribuidoresLocalidadBuscada').innerHTML = '';
+            } else {
+                // Mostrar resultados para la primera coincidencia
+                mostrarResultadosBusquedaLocalidad(localidadesEncontradas[0]);
+                
+                // Si hay más de una coincidencia, mostrar opciones
+                if (localidadesEncontradas.length > 1) {
+                    let opcionesHTML = '<p><strong>Coincidencias encontradas:</strong></p><ul>';
+                    localidadesEncontradas.forEach(localidad => {
+                        opcionesHTML += `<li style="cursor: pointer; color: var(--secondary);" onclick="mostrarResultadosBusquedaLocalidad('${localidad}')">${localidad}</li>`;
+                    });
+                    opcionesHTML += '</ul>';
+                    
+                    document.getElementById('infoLocalidadBuscada').innerHTML += opcionesHTML;
+                }
+            }
+        });
+        
+        // Exportar datos
+        document.getElementById('btnExportar').addEventListener('click', exportarDatos);
+        
+        // Importar datos
+        document.getElementById('btnSeleccionarArchivo').addEventListener('click', () => {
+            document.getElementById('importFile').click();
+        });
+        
+        document.getElementById('importFile').addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                document.getElementById('btnImportar').disabled = false;
+                document.getElementById('importStatus').textContent = `Archivo seleccionado: ${e.target.files[0].name}`;
+                document.getElementById('importStatus').style.color = 'blue';
+            }
+        });
+        
+        document.getElementById('btnImportar').addEventListener('click', () => {
+            const archivo = document.getElementById('importFile').files[0];
+            if (archivo) {
+                importarDatos(archivo);
+            }
+        });
+        
+        // Limpiar datos
+        document.getElementById('btnLimpiarDatos').addEventListener('click', limpiarDatos);
+        
+        // Inicializar la aplicación
+        function init() {
+            renderizarVendedores();
+            renderizarDistribuidores();
+            actualizarSelectLocalidades();
+            actualizarListaLocalidades();
+        }
+        
+        // Ejecutar cuando se cargue la página
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
